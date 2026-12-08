@@ -5,7 +5,7 @@ import { uploadReceipt } from '../middlewares/upload.Middleware.js'
 const router = Router();
 
 /**
- * @openapi
+ * @swagger
  * /api/orders/{id}/receipts:
  *   post:
  *     summary: Subir un comprobante a un pedido
