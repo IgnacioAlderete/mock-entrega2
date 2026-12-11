@@ -1,16 +1,18 @@
 import User from '../models/user.model.js';
+
 class UsersRepository {
   async addDocument(userId, document) {
-  return User.findByIdAndUpdate(
-    userId,
-    { $push: { documents: document } },
-    { returnDocument: 'after', runValidators: true }
-  );
-}
-  // users.repository.js
-async findDocuments(userId) {
-  return UserModel.findById(userId).select('documents').lean()
-}
+    return User.findByIdAndUpdate(
+      userId,
+      { $push: { documents: document } },
+      { returnDocument: 'after', runValidators: true }
+    );
+  }
+
+  async findDocuments(userId) {
+    return User.findById(userId).select('documents').lean();
+  }
+
   async findAll() {
     return User.find();
   }
@@ -35,8 +37,8 @@ async findDocuments(userId) {
     return User.findByIdAndDelete(id);
   }
 
-  async insertMany(usersData){
-    return User.insertMany(usersData)
+  async insertMany(usersData) {
+    return User.insertMany(usersData);
   }
 }
 

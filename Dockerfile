@@ -1,12 +1,28 @@
-FROM node:20-alpine
-
+# ---------- Etapa 1: dependencias de producción ----------
+FROM node:20-alpine AS deps
 WORKDIR /app
-ENV NODE_ENV=production
-
-# Primero solo los package*.json: aprovecha la caché de capas de Docker
 COPY package*.json ./
 RUN npm ci --omit=dev && npm cache clean --force
 
+# ---------- Etapa 2: tests (todas las dependencias, incluidas las de dev) ----------
+# Uso: docker build --target test .   (o el servicio "test" del docker-compose)
+FROM node:20-alpine AS test
+WORKDIR /app
+ENV NODE_ENV=test
+COPY package*.json ./
+RUN npm ci
+COPY .mocharc.json ./
+COPY src ./src
+COPY tests ./tests
+CMD ["npm", "test"]
+
+# ---------- Etapa 3: imagen final (solo lo necesario para correr) ----------
+FROM node:20-alpine AS runtime
+WORKDIR /app
+ENV NODE_ENV=production
+
+COPY --from=deps /app/node_modules ./node_modules
+COPY package*.json ./
 COPY src ./src
 
 # Carpetas de escritura (uploads de Multer y logs de Winston) para el usuario no-root

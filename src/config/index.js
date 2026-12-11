@@ -7,6 +7,14 @@ import dotenv from 'dotenv';
 const envFile = process.env.NODE_ENV === 'test' ? '.env.test' : '.env';
 dotenv.config({ path: envFile, quiet: true });
 
+// En test hay valores por defecto, así `npm test` funciona sin .env.test
+// (que no se versiona). Fuera de test siguen siendo obligatorias.
+if (process.env.NODE_ENV === 'test') {
+  process.env.JWT_SECRET ??= 'clave_de_test';
+  process.env.MONGODB_URI ??=
+    process.env.MONGODB_URI_TEST || 'mongodb://127.0.0.1:27017/ejemplo_test';
+}
+
 const requiredEnvVars = ['MONGODB_URI', 'JWT_SECRET'];
 
 // si falta algo crítico, mejor fallar acá

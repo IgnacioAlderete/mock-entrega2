@@ -10,6 +10,49 @@ const USERS_RELATED_DOCUMENTS = [
 ]
 
 class UsersService {
+  async findAll() {
+    return usersRepo.findAll()
+  }
+
+  async findById(id) {
+    const user = await usersRepo.findById(id)
+    if (!user) throw createError(ErrorDictionary.USER_NOT_FOUND)
+    return user
+  }
+
+  async create(userData) {
+    // Regla de negocio: desde este endpoint no se pueden crear admins
+    if (userData?.role === USER_ROLES.ADMIN) {
+      throw createError(ErrorDictionary.ADMIN_CREATION_FORBIDDEN)
+    }
+
+    // Regla de negocio: el email es único
+    const email = userData?.email?.trim().toLowerCase()
+    if (email && (await usersRepo.findByEmail(email))) {
+      throw createError(ErrorDictionary.USER_ALREADY_EXISTS)
+    }
+
+    return usersRepo.create({ ...userData, email })
+  }
+
+  async update(id, userData) {
+    const updatedUser = await usersRepo.update(id, userData)
+    if (!updatedUser) throw createError(ErrorDictionary.USER_NOT_FOUND)
+    return updatedUser
+  }
+
+  async delete(id) {
+    const deletedUser = await usersRepo.delete(id)
+    if (!deletedUser) throw createError(ErrorDictionary.USER_NOT_FOUND)
+    return deletedUser
+  }
+
+  async getDocuments(id) {
+    const result = await usersRepo.findDocuments(id)
+    if (!result) throw createError(ErrorDictionary.USER_NOT_FOUND)
+    return result.documents
+  }
+
   async addDocument(id, file, type) {
     if (!file) throw createError(ErrorDictionary.FILE_REQUIRED)
 
@@ -43,7 +86,6 @@ class UsersService {
       throw error
     }
   }
-  // ...resto igual
 }
 
 export default new UsersService()
